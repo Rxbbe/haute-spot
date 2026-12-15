@@ -32,4 +32,4 @@ Daarna ook aanpassen op het nieuwe adres:
 
 Het formulier verstuurt via [FormSubmit](https://formsubmit.co), zonder account, captcha of mailprogramma.
 Het ontvangende adres staat in `action` van `<form id="form">` in `index.html`.
-Zet je daar een nieuw adres, dan stuurt FormSubmit bij de eerste aanvraag eenmalig een activatiemail naar dat adres: klik op de link en daarna komt alles door.
+FormSubmit vraagt per adres én per website één keer om activatie: bij de eerste aanvraag vanaf een nieuw domein (preview, vercel.app, later hautespot.be) of naar een nieuw e-mailadres komt er een mail met een knop "Activate Form". Klik erop, daarna komt alles door.
