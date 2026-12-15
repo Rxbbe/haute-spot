@@ -26,6 +26,10 @@ Het is een statische site, dus er is geen build nodig.
 Verwijder het `X-Robots-Tag`-blok zodra hautespot.be live gaat.
 
 Daarna ook aanpassen op het nieuwe adres:
-- EmailJS, tabblad Security: voeg het domein toe aan de toegestane domeinen.
-- Google reCAPTCHA-beheer: voeg het domein toe aan de sleutel.
 - Logo in de mailtemplates: vervang `https://hautespot.be/assets/img/logo.png` door `https://jouw-project.vercel.app/assets/img/logo.png`.
+
+## Contactformulier
+
+Het formulier verstuurt via [FormSubmit](https://formsubmit.co), zonder account, captcha of mailprogramma.
+Het ontvangende adres staat in `action` van `<form id="form">` in `index.html`.
+Zet je daar een nieuw adres, dan stuurt FormSubmit bij de eerste aanvraag eenmalig een activatiemail naar dat adres: klik op de link en daarna komt alles door.

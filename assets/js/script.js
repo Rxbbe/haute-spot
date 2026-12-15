@@ -8,7 +8,7 @@
   function activate(el){ slices.forEach(function(x){x.classList.toggle('active',x===el)}); }
 })();
 
-// form: verstuurt via EmailJS (zie mail-config.js) en toont daarna de bevestigingspopup
+// form: verstuurt via FormSubmit (adres staat in action van het formulier) en toont daarna de bevestigingspopup
 (function(){
   var modal=document.getElementById('modal');
   function closeModal(){ modal.hidden=true; document.body.style.overflow=''; }
@@ -25,64 +25,55 @@
   modal.addEventListener('click',function(e){ if(e.target===modal) closeModal(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!modal.hidden) closeModal(); });
 
-  // --- spamfilter: honeypot, tijdcontrole, limiet per bezoeker en reCAPTCHA ---
-  var cfg0=window.HS_MAIL||{}, loadedAt=Date.now(), capId=null;
-  var KEY='hs_sent';
+  // spamfilter zonder captcha: honeypot, tijdcontrole en een limiet per bezoeker
+  var loadedAt=Date.now(), KEY='hs_sent', MAX_PER_UUR=3, WACHT_MS=60000;
   function sentLog(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]').filter(function(t){return Date.now()-t<3600000;}); }catch(e){ return []; } }
   function logSent(){ try{ var l=sentLog(); l.push(Date.now()); localStorage.setItem(KEY,JSON.stringify(l)); }catch(e){} }
   function limited(){
-    var l=sentLog(), max=cfg0.maxPerUur||3, wait=(cfg0.wachttijdSec||60)*1000;
-    if(l.length&&Date.now()-l[l.length-1]<wait) return 'Even geduld, probeer het over een minuut opnieuw.';
-    if(l.length>=max) return 'Je hebt al meerdere aanvragen verstuurd. Bel ons gerust op +32 493 45 70 25.';
+    var l=sentLog();
+    if(l.length&&Date.now()-l[l.length-1]<WACHT_MS) return 'Even geduld, probeer het over een minuut opnieuw.';
+    if(l.length>=MAX_PER_UUR) return 'Je hebt al meerdere aanvragen verstuurd. Bel ons gerust op +32 493 45 70 25.';
     return '';
-  }
-  if(cfg0.recaptchaSiteKey){
-    window.hsCaptchaReady=function(){ capId=grecaptcha.render('captcha',{sitekey:cfg0.recaptchaSiteKey}); };
-    var rs=document.createElement('script'); rs.async=true; rs.defer=true;
-    rs.src='https://www.google.com/recaptcha/api.js?onload=hsCaptchaReady&render=explicit';
-    document.head.appendChild(rs);
   }
 
   document.getElementById('form').addEventListener('submit',function(e){
     e.preventDefault();
     var form=e.target, note=document.getElementById('note'), btn=form.querySelector('button[type=submit]');
-    var f=new FormData(form), cfg=window.HS_MAIL||{};
+    var f=new FormData(form);
     var data={
       naam:f.get('naam'),
       telefoon:f.get('tel')||'Niet opgegeven',
-      email:f.get('mail'),
-      vraag:f.get('vraag')||'Geen toelichting opgegeven',
-      tijdstip:new Date().toLocaleString('nl-BE',{dateStyle:'long',timeStyle:'short'}),
-      naar_adres:cfg.naarAdres||''
+      email:f.get('email'),
+      vraag:f.get('vraag')||'Geen toelichting opgegeven'
     };
-    var demo=/[?&]demo(&|$)/.test(location.search);
-    var ready=cfg.publicKey&&cfg.serviceId&&cfg.templateIntern&&window.emailjs;
 
-    if(!ready){
-      if(demo){ openModal(data); form.reset(); note.textContent='Demo: er is niets verstuurd.'; }
-      else note.textContent='Verzenden is nog niet ingesteld. Bel ons op +32 493 45 70 25.';
-      return;
-    }
+    if(/[?&]demo(&|$)/.test(location.search)){ openModal(data); form.reset(); note.textContent='Demo: er is niets verstuurd.'; return; }
 
     // bots: honeypot ingevuld of formulier binnen 4 seconden verstuurd. Doe alsof het gelukt is.
-    if(f.get('website')||Date.now()-loadedAt<4000){ form.reset(); note.textContent='We nemen snel contact met je op.'; return; }
+    if(f.get('_honey')||Date.now()-loadedAt<4000){ form.reset(); note.textContent='We nemen snel contact met je op.'; return; }
 
     var lim=limited(); if(lim){ note.textContent=lim; return; }
 
-    if(cfg.recaptchaSiteKey){
-      var token=window.grecaptcha&&capId!==null?grecaptcha.getResponse(capId):'';
-      if(!token){ note.textContent='Bevestig eerst dat je geen robot bent.'; return; }
-      data['g-recaptcha-response']=token;
-    }
-
     btn.disabled=true; note.textContent='Bezig met versturen...';
-    emailjs.init({publicKey:cfg.publicKey});
-    // De bevestiging naar de aanvrager gaat via de Auto-Reply van de template in EmailJS.
-    // Vul templateKlant alleen in als je nog twee losse verzendingen gebruikt zonder reCAPTCHA.
-    emailjs.send(cfg.serviceId,cfg.templateIntern,data)
-      .then(function(){ if(cfg.templateKlant&&!cfg.recaptchaSiteKey) return emailjs.send(cfg.serviceId,cfg.templateKlant,data); })
-      .then(function(){ logSent(); form.reset(); if(capId!==null) grecaptcha.reset(capId); note.textContent='We nemen snel contact met je op.'; openModal(data); })
-      .catch(function(){ if(capId!==null) grecaptcha.reset(capId); note.textContent='Versturen mislukt. Probeer opnieuw of bel +32 493 45 70 25.'; })
+    // De AJAX-variant van FormSubmit antwoordt met JSON. Het gewone adres in action blijft als terugval zonder JavaScript.
+    fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({
+        _subject:f.get('_subject'),
+        _captcha:'false',
+        _template:'table',
+        _replyto:data.email,
+        Naam:data.naam,
+        Telefoon:data.telefoon,
+        email:data.email,
+        Bericht:data.vraag,
+        Tijdstip:new Date().toLocaleString('nl-BE',{dateStyle:'long',timeStyle:'short'})
+      })
+    })
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok||String(j.success)!=='true') throw new Error('fail'); }); })
+      .then(function(){ logSent(); form.reset(); note.textContent='We nemen snel contact met je op.'; openModal(data); })
+      .catch(function(){ note.textContent='Versturen mislukt. Probeer opnieuw of bel +32 493 45 70 25.'; })
       .then(function(){ btn.disabled=false; });
   });
 })();
