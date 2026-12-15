@@ -295,14 +295,16 @@
         <span>Genk</span>
       </div>
     </div>
-    <form id="form" data-reveal>
+    <form id="form" action="https://formsubmit.co/robbe.rooijakkers@gmail.com" method="post" data-reveal>
+      <input type="hidden" name="_subject" value="Nieuwe aanvraag via hautespot.be">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
       <h3>Vraag je gratis gesprek aan</h3>
       <label>Naam<input name="naam" required autocomplete="name"></label>
       <label>Telefoonnummer<input name="tel" type="tel" autocomplete="tel"></label>
-      <label>E-mail<input name="mail" type="email" required autocomplete="email"></label>
+      <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
       <label>Vertel kort over je situatie en je zaak<textarea name="vraag"></textarea></label>
-      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div id="captcha"></div>
+      <div class="hp" aria-hidden="true"><label>Website<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn btn-navy" type="submit">Verstuur aanvraag</button>
       <p class="note" id="note">We nemen snel contact met je op.</p>
     </form>
@@ -364,8 +366,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="assets/js/mail-config.js"></script>
 <script src="assets/js/nav.js?v=3"></script>
 <script src="assets/js/script.js"></script>
 </body>
